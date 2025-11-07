@@ -1,0 +1,276 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8"/>
+  <meta name="viewport" content="width=device-width,initial-scale=1"/>
+  <title>YRC Connect</title>
+  <style>
+    :root{--bg1:#030318;--bg2:#071033;--neon-pink:#ff2d95;--neon-blue:#39b7ff;--neon-green:#22e3a6;--muted:#9fb0c8}
+    *{box-sizing:border-box}
+    html,body{
+      height:100%;
+      margin:0;
+      font-family:Inter,system-ui,Arial;
+      background:radial-gradient(600px 300px at 10% 10%, rgba(57,183,255,0.03), transparent 10%),
+                 radial-gradient(500px 300px at 90% 90%, rgba(255,45,149,0.03), transparent 10%),
+                 linear-gradient(180deg,var(--bg1),var(--bg2));
+      color:#fff;
+      display:flex;
+      align-items:center;
+      justify-content:center;
+      padding:18px;
+    }
+    .panel{
+      background:linear-gradient(180deg,rgba(255,255,255,0.02),rgba(255,255,255,0.008));
+      border-radius:14px;
+      padding:18px;
+      border:1px solid rgba(255,255,255,0.04);
+      width:100%;
+      max-width:700px;
+    }
+    .head{display:flex;gap:12px;align-items:center}
+    .logo-wrap{width:70px;height:70px;border-radius:12px;display:flex;align-items:center;justify-content:center;padding:8px;border:1px solid rgba(255,255,255,0.04)}
+    .logo-wrap img{width:100%;height:100%;object-fit:contain}
+    h1{margin:0;font-size:20px}
+    p.lead{margin:6px 0 0;color:var(--muted);font-size:13px}
+    .selector-col{display:flex;flex-direction:column;gap:10px;margin-top:12px}
+    .sel-btn{padding:12px 14px;border-radius:12px;border:1px solid rgba(255,255,255,0.06);background:transparent;color:#fff;cursor:pointer;font-weight:700;text-align:left}
+    .sel-get{border-left:6px solid var(--neon-green)}
+    .sel-ice{border-left:6px solid var(--neon-blue)}
+    .sel-fun{border-left:6px solid #ff9f43}
+    .sel-sur{border-left:6px solid #9b5cff}
+    .controls{display:flex;gap:10px;margin-top:14px;align-items:center}
+    .controls input{flex:1;padding:12px;border-radius:12px;border:1px solid rgba(255,255,255,0.06);background:transparent;color:#fff;outline:none;font-size:15px}
+    .btn{background:linear-gradient(180deg,var(--neon-pink),#d41c7b);border:0;color:white;padding:10px 14px;border-radius:12px;cursor:pointer;font-weight:800}
+    .neon-card{margin-top:18px;padding:14px;border-radius:12px;position:relative;border:1px solid rgba(255,255,255,0.03);background:linear-gradient(180deg,rgba(255,255,255,0.01),rgba(255,255,255,0.006))}
+    .buddy-row{display:flex;align-items:center;gap:12px}
+    .buddy-avatar{width:64px;height:64px;border-radius:12px;background:linear-gradient(180deg,var(--neon-blue),#045b7f);display:flex;align-items:center;justify-content:center;font-weight:800;font-size:20px}
+    .buddy-meta .name{font-size:16px;font-weight:800}
+    .buddy-meta .domain{color:var(--muted);font-size:12px;margin-top:4px}
+    .question-wrap{margin-top:12px;display:flex;flex-direction:column;gap:10px}
+    .q-box{padding:12px;border-radius:12px;border:2px solid rgba(255,255,255,0.03);background:linear-gradient(180deg,rgba(255,255,255,0.01),rgba(255,255,255,0.006));box-shadow:0 6px 28px rgba(2,6,23,0.5)}
+    .q-text{font-weight:700;font-size:15px}
+    .answer-input{margin-top:8px;padding:10px;border-radius:10px;border:1px solid rgba(255,255,255,0.04);background:transparent;color:#fff;outline:none;font-size:14px;width:100%}
+    .progress{color:var(--muted);font-size:13px;text-align:right;margin-top:10px}
+    #againBtn{display:none;margin-top:10px;background:linear-gradient(90deg,#39b7ff,#9b5cff)}
+    canvas#confetti{position:fixed;top:0;left:0;width:100%;height:100%;pointer-events:none;z-index:9999}
+  </style>
+</head>
+<body>
+  <canvas id="confetti"></canvas>
+
+  <div class="panel">
+    <div class="head">
+      <div class="logo-wrap"><img src="logo.png" alt="YRC logo"></div>
+      <div>
+        <h1>YRC Neon Connect — Quick Talk</h1>
+        <p class="lead">Pick a vibe, enter your name, answer 5 quick questions — at least 3 required to submit.</p>
+      </div>
+    </div>
+
+    <div class="selector-col" id="selectorCol">
+      <div style="color:var(--muted);font-size:13px">Choose a vibe</div>
+      <button class="sel-btn sel-get" data-type="get-to-know">Get to Know</button>
+      <button class="sel-btn sel-ice" data-type="break-ice">Break the Ice</button>
+      <button class="sel-btn sel-fun" data-type="funny">Funny / Random</button>
+      <button class="sel-btn sel-sur" data-type="surprise">Surprise me</button>
+    </div>
+
+    <div class="controls" id="nameControls" style="display:none">
+      <input id="yourName" placeholder="Your name (first name OK)" />
+      <button id="pairBtn" class="btn">Pair Me 🎯</button>
+    </div>
+
+    <div id="neonCard" class="neon-card" style="display:none">
+      <div class="buddy-row">
+        <div class="buddy-avatar" id="buddyAvatar">YRC</div>
+        <div class="buddy-meta">
+          <div class="name" id="buddyName">—</div>
+          <div class="domain" id="buddyDomain">Domain: —</div>
+        </div>
+      </div>
+
+      <div class="question-wrap" id="questionWrap"></div>
+
+      <div class="progress" id="progressText">0 / 5 answered</div>
+      <button id="submitBtn" class="btn" disabled>Submit ✨</button>
+      <button id="againBtn" class="btn">Make another pair 🔁</button>
+    </div>
+  </div>
+
+  <script>
+  const SHEETS_WEBHOOK_URL = "https://sheetdb.io/api/v1/dvxw5dm8ncksl";
+  const SHEETS_SECRET = "yrc-connect-2025";
+
+  const MEMBERS = [
+    { name: "Sadhika", domain: "Event Management" },
+    { name: "Ajay Karthick S", domain: "Photography & Videography" },
+    { name: "Tejini V", domain: "Design" },
+    { name: "Sujitha N", domain: "Public Relations" },
+    { name: "Akshay Adityan", domain: "Video Editing" }
+  ];
+
+  const BUCKETS = {
+    "get-to-know": [
+      "What's your favourite chill spot on campus?",
+      "Which hobby makes you lose track of time?",
+      "Who gives the best advice?",
+      "What's your comfort food after a long day?",
+      "One skill you want to learn this year?"
+    ],
+    "break-ice": [
+      "Describe your mood with one emoji.",
+      "Tea or coffee?",
+      "Funniest thing that happened in class?",
+      "Which song always lifts your mood?",
+      "Favorite event so far?"
+    ],
+    "funny": [
+      "Weirdest nickname?",
+      "If you had a superpower for a day?",
+      "Most useless talent?",
+      "Weirdest food combo you like?",
+      "Movie character like your friend group?"
+    ],
+    "surprise": []
+  };
+  BUCKETS["surprise"] = [...BUCKETS["get-to-know"], ...BUCKETS["break-ice"], ...BUCKETS["funny"]];
+
+  const selBtns = document.querySelectorAll('.sel-btn');
+  const nameControls = document.getElementById('nameControls');
+  const pairBtn = document.getElementById('pairBtn');
+  const yourName = document.getElementById('yourName');
+  const neonCard = document.getElementById('neonCard');
+  const buddyName = document.getElementById('buddyName');
+  const buddyDomain = document.getElementById('buddyDomain');
+  const buddyAvatar = document.getElementById('buddyAvatar');
+  const questionWrap = document.getElementById('questionWrap');
+  const submitBtn = document.getElementById('submitBtn');
+  const progressText = document.getElementById('progressText');
+  const againBtn = document.getElementById('againBtn');
+
+  let selectedBucketKey = null;
+  let current = null;
+  let confettiAnim;
+
+  selBtns.forEach(btn=>{
+    btn.addEventListener('click', ()=>{
+      selectedBucketKey = btn.dataset.type;
+      nameControls.style.display='flex';
+    });
+  });
+
+  pairBtn.addEventListener('click', startPair);
+  againBtn.addEventListener('click', resetPair);
+
+  function pickBuddy(name){
+    const pool = MEMBERS.filter(m=>m.name.toLowerCase()!==name.toLowerCase());
+    return pool[Math.floor(Math.random()*pool.length)];
+  }
+  function pickQs(type){
+    const map = BUCKETS;
+    return [...map[type]].sort(()=>Math.random()-0.5).slice(0,5);
+  }
+
+  function startPair(){
+    const me=yourName.value.trim();
+    if(!me)return alert("Enter your name");
+    if(!selectedBucketKey)return alert("Pick a vibe first!");
+    const buddy=pickBuddy(me);
+    const qs=pickQs(selectedBucketKey);
+    current={from:me,to:buddy.name,toDomain:buddy.domain,questions:qs,answers:Array(5).fill('')};
+    buddyName.textContent=buddy.name;
+    buddyDomain.textContent="Domain: "+buddy.domain;
+    buddyAvatar.textContent=buddy.name.split(' ').map(x=>x[0]).join('').toUpperCase();
+    neonCard.style.display="block";
+    renderQuestions();
+  }
+
+  function renderQuestions(){
+    questionWrap.innerHTML="";
+    current.questions.forEach((q,i)=>{
+      const div=document.createElement("div");
+      div.className="q-box";
+      div.innerHTML=`<div class="q-text">${i+1}. ${q}</div><input class="answer-input" data-i="${i}" placeholder="Type your answer...">`;
+      questionWrap.appendChild(div);
+    });
+    questionWrap.querySelectorAll('.answer-input').forEach(inp=>{
+      inp.addEventListener('input',()=>{
+        current.answers[inp.dataset.i]=inp.value.trim();
+        updateProgress();
+      });
+    });
+  }
+
+  function updateProgress(){
+    const filled=current.answers.filter(a=>a).length;
+    progressText.textContent=`${filled} / 5 answered`;
+    submitBtn.disabled=filled<3;
+  }
+
+  submitBtn.addEventListener('click',submitAll);
+
+  async function submitAll(){
+    const filled=current.answers.filter(a=>a).length;
+    if(filled<3)return alert("Please answer at least 3 questions!");
+    const payload={data:[{
+      secret:SHEETS_SECRET,
+      from:current.from,to:current.to,toDomain:current.toDomain,
+      timestamp:new Date().toISOString(),vibe:selectedBucketKey,
+      q1:current.questions[0],a1:current.answers[0]||'',
+      q2:current.questions[1],a2:current.answers[1]||'',
+      q3:current.questions[2],a3:current.answers[2]||'',
+      q4:current.questions[3],a4:current.answers[3]||'',
+      q5:current.questions[4],a5:current.answers[4]||''
+    }]};
+    try{
+      await fetch(SHEETS_WEBHOOK_URL,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(payload)});
+      submitBtn.disabled=true;
+      submitBtn.textContent="Submitted 🎉";
+      againBtn.style.display='block';
+      launchConfetti(5);
+    }catch(e){
+      console.error(e);alert("⚠️ Failed to save, please try again!");
+    }
+  }
+
+  function resetPair(){
+    neonCard.style.display='none';
+    questionWrap.innerHTML='';
+    submitBtn.textContent="Submit ✨";
+    submitBtn.disabled=true;
+    againBtn.style.display='none';
+  }
+
+  // 🎊 Confetti Animation (5 sec)
+  const canvas=document.getElementById('confetti');
+  const ctx=canvas.getContext('2d');
+  function resizeCanvas(){canvas.width=window.innerWidth;canvas.height=window.innerHeight;}
+  window.addEventListener('resize',resizeCanvas);resizeCanvas();
+
+  function launchConfetti(durationSec){
+    const confetti=Array.from({length:200},()=>({
+      x:Math.random()*canvas.width,
+      y:Math.random()*-canvas.height,
+      r:4+Math.random()*6,
+      c:['#ff2d95','#39b7ff','#22e3a6','#ffd166'][Math.floor(Math.random()*4)],
+      vy:2+Math.random()*4,
+      vx:(Math.random()-0.5)*2
+    }));
+    const end=Date.now()+durationSec*1000;
+    function draw(){
+      ctx.clearRect(0,0,canvas.width,canvas.height);
+      confetti.forEach(p=>{
+        p.x+=p.vx;p.y+=p.vy;
+        if(p.y>canvas.height)p.y=-10;
+        ctx.beginPath();ctx.arc(p.x,p.y,p.r,0,2*Math.PI);
+        ctx.fillStyle=p.c;ctx.fill();
+      });
+      if(Date.now()<end)confettiAnim=requestAnimationFrame(draw);
+      else ctx.clearRect(0,0,canvas.width,canvas.height);
+    }
+    draw();
+  }
+  </script>
+</body>
+</html>
