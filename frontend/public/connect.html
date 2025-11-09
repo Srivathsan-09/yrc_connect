@@ -1,0 +1,743 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1"/>
+<title>YRC Connect</title>
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<script>
+  const API_BASE_URL = "https://appsail-50035664550.development.catalystappsail.in";
+</script>
+<style>
+/* design tokens */
+:root{
+  --bg-dark-1:#030318;
+  --bg-dark-2:#071033;
+  --accent-1:#39b7ff;
+  --accent-2:#ff2d95;
+  --accent-3:#22e3a6;
+  --muted:#9fb0c8;
+  --glass: rgba(255,255,255,0.04);
+  --glass-2: rgba(255,255,255,0.02);
+  --panel-radius:14px;
+  --card-shadow: 0 8px 30px rgba(2,6,23,0.6);
+  --glass-blur: 8px;
+  --max-width:1100px;
+  --accent-grad: linear-gradient(90deg,var(--accent-1),#9b5cff);
+}
+*{box-sizing:border-box}
+html,body{height:100%;margin:0;font-family:Inter, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial; color:#fff; -webkit-font-smoothing:antialiased; -moz-osx-font-smoothing:grayscale;}
+body{
+  background: radial-gradient(600px 300px at 12% 12%, rgba(57,183,255,0.06), transparent 12%),
+              radial-gradient(500px 300px at 88% 88%, rgba(255,45,149,0.05), transparent 12%),
+              linear-gradient(180deg,var(--bg-dark-1),var(--bg-dark-2));
+  min-height:100vh;
+  padding:20px;
+}
+@keyframes bgShift {
+  0%{ filter: hue-rotate(0deg) saturate(1); transform: translateY(0); }
+  50%{ filter: hue-rotate(6deg) saturate(1.02); transform: translateY(-6px); }
+  100%{ filter: hue-rotate(0deg) saturate(1); transform: translateY(0); }
+}
+body::after{
+  content:"";position:fixed;left:0;right:0;top:0;height:160px;pointer-events:none;
+  background:linear-gradient(180deg, rgba(7,13,28,0.15), transparent 70%);
+  animation: bgShift 12s linear infinite;
+  opacity:0.6;
+}
+
+/* layout */
+.container{max-width:var(--max-width);margin:0 auto;display:block;}
+
+/* nav */
+.nav{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:18px}
+.brand{display:flex;gap:12px;align-items:center}
+.brand .logo{width:54px;height:54px;border-radius:12px;display:flex;align-items:center;justify-content:center;font-weight:800;background:var(--accent-grad);box-shadow:0 8px 30px rgba(2,6,23,0.5)}
+.brand .title{font-weight:800;font-size:18px;letter-spacing:0.1px}
+.nav-actions{display:flex;align-items:center;gap:8px}
+.nav-btn{background:transparent;border:1px solid rgba(255,255,255,0.04);padding:8px 12px;border-radius:10px;color:#fff;cursor:pointer;font-weight:700;backdrop-filter: blur(var(--glass-blur));transition:transform .15s ease, box-shadow .15s ease}
+.nav-btn:hover{transform:translateY(-3px);box-shadow:var(--card-shadow)}
+
+/* panel */
+.panel{
+  background: linear-gradient(180deg, rgba(255,255,255,0.02), rgba(255,255,255,0.008));
+  border-radius:var(--panel-radius);
+  padding:22px;
+  border:1px solid rgba(255,255,255,0.04);
+  backdrop-filter: blur(var(--glass-blur));
+  box-shadow: var(--card-shadow);
+}
+
+/* header */
+.head{display:flex;gap:12px;align-items:center;margin-bottom:10px}
+.logo-wrap{width:72px;height:72px;border-radius:12px;display:flex;align-items:center;justify-content:center;padding:8px;border:1px solid rgba(255,255,255,0.04);background:linear-gradient(90deg,#0f1b2b,rgba(255,255,255,0.02))}
+.logo-wrap img{width:100%;height:100%;object-fit:contain}
+h1{margin:0;font-size:20px}
+p.lead{margin:6px 0 0;color:var(--muted);font-size:13px}
+
+/* selector */
+.selector-row{display:flex;gap:12px;margin-top:12px;flex-wrap:wrap}
+.sel-btn{flex:1;min-width:180px;padding:12px 16px;border-radius:12px;border:1px solid rgba(255,255,255,0.04);background:linear-gradient(180deg,rgba(255,255,255,0.008),transparent);color:#fff;cursor:pointer;font-weight:800;text-align:left;transition:transform .12s ease,box-shadow .12s ease}
+.sel-btn:hover{transform:translateY(-6px);box-shadow:0 18px 40px rgba(2,6,23,0.5)}
+.sel-btn[aria-pressed="true"]{background:var(--glass);border-image:linear-gradient(90deg,var(--accent-1),var(--accent-2)) 1;border-left:6px solid transparent;padding-left:12px}
+
+/* controls */
+.controls{display:flex;gap:12px;margin-top:14px;align-items:center}
+.controls input{flex:1;padding:12px;border-radius:12px;border:1px solid rgba(255,255,255,0.05);background:transparent;color:#fff;outline:none;font-size:15px}
+.btn{background:linear-gradient(90deg,var(--accent-2),#c81f6a);border:0;color:white;padding:10px 14px;border-radius:12px;cursor:pointer;font-weight:800;transition:transform .12s ease, box-shadow .12s ease}
+.btn:hover{transform:translateY(-4px);box-shadow:0 12px 36px rgba(200,30,100,0.18)}
+.btn.ghost{background:transparent;border:1px solid rgba(255,255,255,0.04)}
+
+/* selection */
+.selection-area{margin-top:16px}
+.select-tools{display:flex;gap:8px;align-items:center;margin-bottom:12px;flex-wrap:wrap}
+.select-list{display:grid;grid-template-columns:1fr 1fr;gap:12px;max-height:48vh;overflow:auto;padding:6px}
+.select-item{padding:14px;border-radius:10px;background:linear-gradient(180deg,rgba(255,255,255,0.01),rgba(255,255,255,0.005));border:1px solid rgba(255,255,255,0.02);display:flex;align-items:center;justify-content:space-between;gap:8px;transition:transform .12s ease, box-shadow .12s ease}
+.select-item:hover{transform:translateY(-6px);box-shadow:0 18px 36px rgba(2,6,23,0.45)}
+.select-item .txt{font-size:15px;color:#fff;padding-right:8px}
+.small{font-size:13px;color:var(--muted)}
+
+/* invite panel */
+.invite-panel{margin-top:14px;padding:14px;border-radius:12px;background:linear-gradient(180deg,rgba(255,255,255,0.012),rgba(255,255,255,0.006));border:1px solid rgba(255,255,255,0.03)}
+.question-wrap{margin-top:12px;display:flex;flex-direction:column;gap:10px}
+.q-box{padding:12px;border-radius:10px;border:1px solid rgba(255,255,255,0.02);background:rgba(255,255,255,0.01);font-weight:600}
+.answer-input{margin-top:8px;padding:10px;border-radius:10px;border:1px solid rgba(255,255,255,0.04);background:transparent;color:#fff;outline:none;font-size:14px;width:100%}
+
+/* invite link (one-line + ellipsis) */
+#inviteLink{background:linear-gradient(90deg, rgba(12,17,24,0.9), rgba(15,22,36,0.85));padding:10px;border-radius:10px;border:1px solid rgba(255,255,255,0.03);color:var(--muted);min-width:220px;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;display:inline-block;max-width:56vw}
+
+/* copy badge & pair message */
+.copied-badge{display:inline-block;margin-left:10px;background:rgba(255,255,255,0.06);color:#fff;padding:6px 10px;border-radius:999px;font-weight:700;font-size:13px;opacity:0;transform:translateY(-6px);transition:all .28s ease;pointer-events:none}
+.copied-badge.visible{opacity:1;transform:translateY(0)}
+
+.pair-msg{margin-top:12px;background:linear-gradient(90deg, rgba(57,183,255,0.06), rgba(255,45,149,0.04));border-radius:10px;padding:12px 14px;color:#fff;font-weight:800;display:flex;gap:12px;align-items:center;box-shadow:0 10px 40px rgba(2,6,23,0.5);transform:translateY(-6px);opacity:0;transition:all .35s cubic-bezier(.2,.9,.2,1)}
+.pair-msg.visible{transform:translateY(0);opacity:1}
+.pair-msg .spark{width:36px;height:36px;border-radius:10px;display:flex;align-items:center;justify-content:center;background:linear-gradient(90deg,#39b7ff,#9b5cff);font-size:18px}
+
+/* activities panel */
+.activities-panel{position:fixed;right:18px;top:78px;width:420px;max-width:92vw;height:76vh;background:linear-gradient(180deg, rgba(7,11,22,0.96), rgba(6,12,30,0.94));border-radius:12px;padding:14px;border:1px solid rgba(255,255,255,0.04);box-shadow:0 24px 80px rgba(2,6,23,0.7);z-index:1200;transform:translateY(10px);opacity:0;pointer-events:none;transition:all .25s ease}
+.activities-panel.open{transform:translateY(0);opacity:1;pointer-events:auto}
+.activities-panel h3{margin:0 0 8px 0}
+.activities-controls{display:flex;gap:8px;align-items:center;margin-bottom:8px;flex-wrap:wrap}
+.activities-controls input[type="search"], .activities-controls select, .activities-controls input[type="date"]{background:transparent;border:1px solid rgba(255,255,255,0.04);padding:8px;border-radius:8px;color:#fff;outline:none;font-size:13px}
+.activities-list{overflow:auto;height:calc(100% - 120px);padding-right:6px}
+.activity-item{padding:10px;border-radius:8px;border:1px solid rgba(255,255,255,0.02);background:linear-gradient(180deg, rgba(255,255,255,0.01), rgba(255,255,255,0.006));margin-bottom:10px}
+.activity-meta{display:flex;align-items:center;gap:8px;margin-bottom:6px}
+.activity-meta .who{font-weight:800}
+.activity-questions{font-size:13px;color:var(--muted);margin-top:6px;padding-left:6px}
+.activities-actions{display:flex;gap:8px;justify-content:flex-end;margin-top:8px}
+.clear-btn{background:transparent;border:1px solid rgba(255,255,255,0.06);padding:8px 10px;border-radius:8px;color:#fff;cursor:pointer}
+
+/* responsive */
+@media (max-width:960px){
+  .select-list{grid-template-columns:1fr}
+  #inviteLink{max-width:78vw}
+  .nav{flex-direction:column;align-items:flex-start;gap:8px}
+  .nav-actions{align-self:stretch;justify-content:flex-end}
+  .activities-panel{left:8px;right:8px;top:90px;width:auto}
+}
+</style>
+</head>
+<body>
+<div class="container">
+  <!-- NAV -->
+  <div class="nav">
+    <div class="brand">
+      <div class="logo">YRC</div>
+      <div>
+        <div class="title">YRC Connect — Quick Talk</div>
+        <div style="font-size:12px;color:var(--muted)">Choose a vibe, pick questions, create an invite</div>
+      </div>
+    </div>
+    <div class="nav-actions">
+      <button id="activitiesBtn" class="nav-btn">Activities</button>
+      <button id="viewSheetBtn" class="nav-btn">View Results</button>
+    </div>
+  </div>
+
+  <!-- main panel -->
+  <div class="panel" id="mainPanel">
+    <div class="head">
+      <div class="logo-wrap"><img src="/logo.png" alt="YRC logo"></div>
+      <div>
+        <h1>YRC Connect — Quick Talk</h1>
+        <p class="lead">Choose a vibe, pick questions (keep ≥7), create an invite and let your buddy answer.</p>
+      </div>
+    </div>
+
+    <div class="selector-row" id="selectorRow">
+      <button class="sel-btn sel-get" data-type="get-to-know">Get to Know</button>
+      <button class="sel-btn sel-ice" data-type="break-ice">Break the Ice</button>
+      <button class="sel-btn sel-fun" data-type="funny">Funny / Random</button>
+      <button class="sel-btn sel-sur" data-type="surprise">Surprise me</button>
+    </div>
+
+    <div class="controls" id="nameControls">
+      <input id="yourName" placeholder="Your name (first name OK)" />
+      <button id="prepareBtn" class="btn">Prepare Questions ➜</button>
+    </div>
+
+    <div class="selection-area" id="selectionArea" style="display:none">
+      <div class="select-tools">
+        <div class="small">Pick / Remove questions — keep at least <strong id="minKeep">7</strong></div>
+        <div style="flex:1"></div>
+        <input id="customQInput" placeholder="Type a custom question" style="padding:10px;border-radius:10px;border:1px solid rgba(255,255,255,0.04);background:transparent;color:#fff;outline:none">
+        <button id="addCustomQ" class="btn ghost">Create your own question</button>
+      </div>
+
+      <div class="select-list" id="selectList"></div>
+
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-top:10px">
+        <div class="small">Selected: <span id="selectedCount">0</span></div>
+        <div style="display:flex;gap:8px">
+          <button id="resetSelect" class="btn ghost" style="background:transparent;border:1px solid rgba(255,255,255,0.06)">Reset</button>
+          <button id="createInviteBtn" class="btn">Create Invite & Pick Buddy</button>
+        </div>
+      </div>
+    </div>
+
+    <div id="neonCard" class="invite-panel" style="display:none">
+      <div style="display:flex;gap:12px;align-items:center">
+        <div class="buddy-avatar" id="buddyAvatar" style="width:64px;height:64px;border-radius:12px;background:linear-gradient(180deg,var(--accent-1),#045b7f);display:flex;align-items:center;justify-content:center;font-weight:800;font-size:20px">YRC</div>
+        <div>
+          <div class="name" id="buddyName">—</div>
+          <div class="small" id="buddyDomain">Domain: —</div>
+        </div>
+      </div>
+
+      <div style="margin-top:12px">
+        <div style="color:var(--muted);font-size:13px">Invite link (share with your buddy):</div>
+        <div style="display:flex;gap:8px;align-items:center;margin-top:8px;flex-wrap:wrap">
+          <div id="inviteLink">—</div>
+          <button id="copyInvite" class="btn ghost">Copy</button>
+          <button id="whatsappShare" class="share-btn" style="background:#1eb954;color:#fff;border-radius:8px">WhatsApp</button>
+          <button id="mailShare" class="share-btn" style="background:#3b94ff;color:#fff;border-radius:8px">Email</button>
+        </div>
+      </div>
+
+      <div style="margin-top:12px;color:var(--muted)">Preview of questions (buddy will answer these):</div>
+      <div class="question-wrap" id="previewQuestions"></div>
+
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-top:12px">
+        <div class="small">Share the link in your group</div>
+        <div>
+          <button id="makeAnother" class="btn" style="display:none;background:linear-gradient(90deg,#39b7ff,#9b5cff)">Make another pair</button>
+        </div>
+      </div>
+    </div>
+
+    <div id="answerCard" class="invite-panel" style="display:none;margin-top:14px">
+      <div style="display:flex;gap:12px;align-items:center">
+        <div class="buddy-avatar" id="answerAvatar" style="width:64px;height:64px;border-radius:12px;background:linear-gradient(180deg,var(--accent-1),#045b7f);display:flex;align-items:center;justify-content:center;font-weight:800;font-size:20px">YRC</div>
+        <div>
+          <div class="name" id="answerFor">Answering for —</div>
+          <div class="small" id="answerDomain">—</div>
+        </div>
+      </div>
+
+      <div style="margin-top:12px;color:var(--muted)">Answer at least 3 questions and submit.</div>
+      <div class="question-wrap" id="answersWrap" style="margin-top:12px"></div>
+
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-top:12px">
+        <div class="small" id="answerProgress">0 / 0 answered</div>
+        <div>
+          <button id="submitAnswersBtn" class="btn" disabled>Submit Answers</button>
+        </div>
+      </div>
+    </div>
+
+  </div> <!-- panel -->
+</div> <!-- container -->
+
+<!-- Activities slide-over -->
+<div id="activitiesPanel" class="activities-panel" aria-hidden="true">
+  <div style="display:flex;justify-content:space-between;align-items:center">
+    <h3>Activities</h3>
+    <div style="font-size:12px;color:var(--muted)">(local)</div>
+  </div>
+
+  <!-- filters / search -->
+  <div class="activities-controls">
+    <input id="actSearch" type="search" placeholder="Search name or domain..." style="min-width:120px">
+    <select id="actDomainFilter"><option value="">All domains</option></select>
+    <input id="actFrom" type="date" title="From">
+    <input id="actTo" type="date" title="To">
+    <button id="exportCsv" class="btn ghost" style="background:transparent;border:1px solid rgba(255,255,255,0.06)">Export CSV</button>
+  </div>
+
+  <div class="activities-list" id="activitiesList"></div>
+
+  <div class="activities-actions">
+    <button id="closeActivities" class="clear-btn">Close</button>
+    <button id="clearActivities" class="clear-btn">Clear All</button>
+  </div>
+</div>
+
+<canvas id="confetti" style="pointer-events:none;position:fixed;left:0;top:0;width:100%;height:100%;z-index:1200"></canvas>
+
+<script>
+/* === CONFIG YOU ALREADY HAD === */
+const MIN_KEEP = 7;
+const QUESTIONS_PER_VIBE = 15;
+const LS_HISTORY_KEY = 'yrc_neon_connect_history_v1';
+
+/* === DATA YOU ALREADY HAD === */
+const MEMBERS = [
+  { name: "Sadhika", domain: "Event Management" },
+  { name: "Athira M A", domain: "Event Management" },
+  { name: "Hannah Ponselvi", domain: "Event Management" },
+  { name: "SanthanaLakshmi", domain: "Event Management" },
+  { name: "Sarvesh A", domain: "Event Management" },
+  { name: "Mohamed Nawfal", domain: "Event Management" },
+  { name: "Srinivasan S B", domain: "Event Management" },
+  { name: "Madhav Rao G S", domain: "Event Management" },
+  { name: "Raghavi S", domain: "Event Management" },
+  { name: "Madhumetha R", domain: "Event Management" },
+  { name: "Madhu Narayan", domain: "Event Management" },
+  { name: "Gokulram M", domain: "Photography & Videography" },
+  { name: "Nandita Lakshman", domain: "Photography & Videography" },
+  { name: "Lalith Santhosh", domain: "Photography & Videography" },
+  { name: "Predhep Raj V", domain: "Photography & Videography" },
+  { name: "Ajay Karthick S", domain: "Photography & Videography" },
+  { name: "Mithun Chakravarthy", domain: "Photography & Videography" },
+  { name: "Kaviya S", domain: "Design" },
+  { name: "Tejini V", domain: "Design" },
+  { name: "DC Bhargav Venkat", domain: "Design" },
+  { name: "Neha S", domain: "Design" },
+  { name: "Kishoreathava S", domain: "Design" },
+  { name: "Balamurugan S", domain: "Technical" },
+  { name: "Sujitha N", domain: "Public Relations" },
+  { name: "Karthikeyan M B", domain: "Public Relations" },
+  { name: "Mohammad Fahad S J", domain: "Public Relations" },
+  { name: "Sheril Anson K", domain: "Public Relations" },
+  { name: "Aysha R", domain: "Public Relations" },
+  { name: "Saravanan B", domain: "Public Relations" },
+  { name: "Shreenidhi S", domain: "Public Relations" },
+  { name: "Ashok D", domain: "Public Relations" },
+  { name: "Akshay Adityan", domain: "Video Editing" },
+  { name: "Adithtya K", domain: "Video Editing" },
+  { name: "Shakthi B M", domain: "Video Editing" }
+];
+
+const BUCKETS = {
+  "get-to-know":[
+    "What's your favourite chill spot on campus?","Which hobby makes you lose track of time?","Who in college gives the best advice?",
+    "What's one small thing that made you happy this week?","If you had a free hour right now, what would you do?","What's one skill you want to learn this year?",
+    "What's your comfort food after a long day?","What's one small thing you're proud of this semester?","Do you prefer early mornings or late nights?",
+    "Which subject unexpectedly excited you?","What's your go-to weekend plan?","What movie/show do you always recommend?","If you could travel this weekend, where would you go?",
+    "What's a habit you're trying to build?","Favourite snack during study sessions?"
+  ],
+  "break-ice":[
+    "Describe your mood with one emoji.","Tea or coffee?","What's the funniest thing that happened in class?",
+    "What's your go-to snack during events?","Which song always lifts your mood?","What's a quick study hack you swear by?",
+    "If you could teleport right now, where would you go?","What makes you smile instantly?","What's a weird habit you have?","Do you prefer group study or solo?",
+    "What's something you collect?","Which day of the week is your favourite?","What's the last photo you took?"
+  ],
+  "funny":[
+    "What's the weirdest nickname you've had?","If you had a superpower for a day, which one?","What's your most useless talent?",
+    "What's a silly thing you'd do if nobody was watching?","Which movie character reminds you of your friend group?","What's the weirdest food combo you'd try?",
+    "What's the funniest text message you've accidentally sent?","If your pet could talk, what's the first thing they'd say?","What's your most embarrassing fashion phase?",
+    "What made you laugh the hardest recently?","What's your go-to prank idea?","What's something weird you think is cool?"
+  ]
+};
+BUCKETS["surprise"] = [...BUCKETS["get-to-know"], ...BUCKETS["break-ice"], ...BUCKETS["funny"]];
+
+/* DOM refs (unchanged) */
+const selBtns = document.querySelectorAll('.sel-btn');
+const prepareBtn = document.getElementById('prepareBtn');
+const yourName = document.getElementById('yourName');
+const selectionArea = document.getElementById('selectionArea');
+const selectList = document.getElementById('selectList');
+const selectedCount = document.getElementById('selectedCount');
+const resetSelect = document.getElementById('resetSelect');
+const createInviteBtn = document.getElementById('createInviteBtn');
+const customQInput = document.getElementById('customQInput');
+const addCustomQ = document.getElementById('addCustomQ');
+
+const neonCard = document.getElementById('neonCard');
+const buddyAvatar = document.getElementById('buddyAvatar');
+const buddyName = document.getElementById('buddyName');
+const buddyDomain = document.getElementById('buddyDomain');
+const inviteLinkEl = document.getElementById('inviteLink');
+const copyInvite = document.getElementById('copyInvite');
+const whatsappShare = document.getElementById('whatsappShare');
+const mailShare = document.getElementById('mailShare');
+const previewQuestions = document.getElementById('previewQuestions');
+const makeAnother = document.getElementById('makeAnother');
+
+const answerCard = document.getElementById('answerCard');
+const answerAvatar = document.getElementById('answerAvatar');
+const answerFor = document.getElementById('answerFor');
+const answerDomain = document.getElementById('answerDomain');
+const answersWrap = document.getElementById('answersWrap');
+const answerProgress = document.getElementById('answerProgress');
+const submitAnswersBtn = document.getElementById('submitAnswersBtn');
+
+const activitiesBtn = document.getElementById('activitiesBtn');
+const activitiesPanel = document.getElementById('activitiesPanel');
+const activitiesList = document.getElementById('activitiesList');
+const closeActivities = document.getElementById('closeActivities');
+const clearActivities = document.getElementById('clearActivities');
+const viewSheetBtn = document.getElementById('viewSheetBtn');
+
+const actSearch = document.getElementById('actSearch');
+const actDomainFilter = document.getElementById('actDomainFilter');
+const actFrom = document.getElementById('actFrom');
+const actTo = document.getElementById('actTo');
+const exportCsvBtn = document.getElementById('exportCsv');
+
+const canvas = document.getElementById('confetti'), ctx = canvas.getContext('2d');
+
+/* state */
+let selectedBucketKey = null;
+let selectedQuestions = [];
+let askerName = '';
+let currentPair = null;
+let inviteURL = '';
+
+/* helpers (unchanged) */
+function shuffle(a){ return a.slice().sort(()=>Math.random()-0.5); }
+function firstToken(s){ return String(s||'').trim().split(/\s+/)[0]||''; }
+function initials(name){ if(!name) return 'YRC'; const p=name.trim().split(/\s+/); return (p[0][0]||'') + (p[1]?p[1][0]:''); }
+function nowIso(){ return new Date().toISOString(); }
+function escapeHtml(s){ return String(s||'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
+
+/* (Activities UI left as-is; it uses local history for your panel only) */
+function loadHistory(){ try{ const raw = localStorage.getItem(LS_HISTORY_KEY); return raw ? JSON.parse(raw) : []; }catch(e){ return []; } }
+function saveHistory(arr){ try{ localStorage.setItem(LS_HISTORY_KEY, JSON.stringify(arr)); }catch(e){} }
+function pushHistory(rec){ const h = loadHistory(); h.unshift(rec); if(h.length>2000) h.splice(2000); saveHistory(h); }
+function populateDomainFilter(){ const domains = Array.from(new Set(MEMBERS.map(m=>m.domain).filter(Boolean))).sort(); actDomainFilter.innerHTML = '<option value="">All domains</option>' + domains.map(d=>`<option value="${escapeHtml(d)}">${escapeHtml(d)}</option>`).join(''); }
+activitiesBtn.addEventListener('click', ()=>{ populateDomainFilter(); renderActivities(); activitiesPanel.classList.add('open'); activitiesPanel.setAttribute('aria-hidden','false'); });
+closeActivities.addEventListener('click', ()=>{ activitiesPanel.classList.remove('open'); activitiesPanel.setAttribute('aria-hidden','true'); });
+clearActivities.addEventListener('click', ()=>{ if(!confirm('Clear all activities?')) return; saveHistory([]); renderActivities(); });
+[actSearch, actDomainFilter, actFrom, actTo].forEach(el=> el.addEventListener('input', ()=> renderActivities() ));
+function renderActivities(){
+  const h = loadHistory();
+  const q = (actSearch.value||'').trim().toLowerCase();
+  const domainFilter = (actDomainFilter.value||'').trim();
+  const fromDate = actFrom.value ? new Date(actFrom.value + 'T00:00:00').getTime() : null;
+  const toDate = actTo.value ? new Date(actTo.value + 'T23:59:59').getTime() : null;
+  const filtered = h.filter(r=>{
+    if(q){ const hay = ((r.from||'') + ' ' + (r.to||'') + ' ' + (r.toDomain||'')).toLowerCase(); if(!hay.includes(q)) return false; }
+    if(domainFilter){ if((r.toDomain||'') !== domainFilter) return false; }
+    if(fromDate || toDate){ const t = r.timestamp ? new Date(r.timestamp).getTime() : 0; if(fromDate && t < fromDate) return false; if(toDate && t > toDate) return false; }
+    return true;
+  });
+  if(filtered.length === 0){ activitiesList.innerHTML = '<div style="color:var(--muted);padding:12px">No activities matched your filters.</div>'; return; }
+  activitiesList.innerHTML = filtered.map((r, idx)=>{
+    const ts = new Date(r.timestamp||'').toLocaleString();
+    const questionsHtml = (r.questions||[]).map((q,i)=>`<div style="margin-top:6px">Q${i+1}: ${escapeHtml(q)}</div>`).join('');
+    return `<div class="activity-item" data-idx="${idx}">
+      <div class="activity-meta"><div class="who">${escapeHtml(r.from)}</div><div style="color:var(--muted)">→</div><div class="who">${escapeHtml(r.to)}</div><div style="margin-left:auto;color:var(--muted);font-size:12px">${escapeHtml(ts)}</div></div>
+      <div style="font-size:13px;color:var(--muted)">Domain: ${escapeHtml(r.toDomain||'—')}</div>
+      <div class="activity-questions">${questionsHtml}</div>
+      <div style="display:flex;justify-content:flex-end;gap:8px;margin-top:10px">
+        <button class="btn ghost copy-activity" data-url="${inviteURL}">
+          Copy Link
+        </button>
+      </div>
+    </div>`;
+  }).join('');
+}
+document.addEventListener('click', async (e)=>{
+  if(e.target.classList.contains('copy-activity')){
+    const url = e.target.dataset.url;
+    if(!url){ alert("No link stored for this entry."); return; }
+    try{
+      await navigator.clipboard.writeText(url);
+      e.target.textContent = "Copied ✅";
+      setTimeout(()=> e.target.textContent = "Copy Link", 1500);
+    }catch(err){
+      alert("Could not copy. Here is the link:\n" + url);
+    }
+  }
+});
+
+exportCsvBtn.addEventListener('click', ()=>{
+  const h = loadHistory();
+  if(h.length === 0){ alert('No activities to export.'); return; }
+  const maxQ = Math.max(...h.map(r=> (r.questions||[]).length ), 0, 15);
+  const headers = ['from','to','domain','timestamp']; for(let i=1;i<=maxQ;i++) headers.push('q' + i);
+  const rows = [headers.join(',')];
+  h.forEach(r=>{
+    const base = [r.from||'', r.to||'', r.toDomain||'', r.timestamp||''];
+    const qs = (r.questions||[]).slice(0,maxQ);
+    for(let i=0;i<maxQ;i++) base.push(qs[i]||'');
+    rows.push(base.map(s=> (String(s).includes(',')||String(s).includes('"')||String(s).includes('\n')) ? `"${String(s).replace(/"/g,'""')}"` : String(s)).join(','));
+  });
+  const csv = rows.join('\n');
+  const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+  const url = URL.createObjectURL(blob); const a = document.createElement('a'); a.href = url; a.download = 'activities.csv'; document.body.appendChild(a); a.click(); setTimeout(()=>{ URL.revokeObjectURL(url); a.remove(); }, 500);
+});
+
+/* vibe selection */
+selBtns.forEach(btn=>{
+  btn.addEventListener('click', ()=>{
+    const type = btn.dataset.type;
+    if(selectionArea.style.display === 'block' && selectedBucketKey && selectedBucketKey !== type){
+      if(!confirm('Changing vibe will reset your current question selection. Continue?')) return;
+      selectedQuestions = [];
+      renderSelectionList();
+      neonCard.style.display = 'none';
+      inviteLinkEl.textContent = '—';
+      inviteURL = '';
+    }
+    selectedBucketKey = type;
+    selBtns.forEach(b=>b.setAttribute('aria-pressed','false'));
+    btn.setAttribute('aria-pressed','true');
+  });
+});
+
+/* Prepare */
+prepareBtn.addEventListener('click', ()=>{
+  askerName = (yourName.value||'').trim();
+  if(!askerName){ alert('Enter your name first'); yourName.focus(); return; }
+  if(!selectedBucketKey){ alert('Pick a vibe first'); return; }
+
+  const pool = selectedBucketKey === 'get-to-know' ? BUCKETS['get-to-know']
+             : selectedBucketKey === 'break-ice' ? BUCKETS['break-ice']
+             : selectedBucketKey === 'funny' ? BUCKETS['funny']
+             : BUCKETS['surprise'];
+
+  let arr = [];
+  while(arr.length < QUESTIONS_PER_VIBE) arr = arr.concat(shuffle(pool));
+  selectedQuestions = arr.slice(0, QUESTIONS_PER_VIBE);
+  renderSelectionList();
+  selectionArea.style.display = 'block';
+});
+
+/* render selection */
+function renderSelectionList(){
+  selectList.innerHTML = '';
+  selectedQuestions.forEach((q,i)=>{
+    const item = document.createElement('div'); item.className='select-item';
+    const t = document.createElement('div'); t.className = 'txt'; t.textContent = `${i+1}. ${q}`;
+    const right = document.createElement('div');
+    const rem = document.createElement('button'); rem.className = 'btn ghost'; rem.textContent = 'Remove';
+    rem.style.background = 'transparent';
+    rem.addEventListener('click', ()=>{
+      if(selectedQuestions.length <= MIN_KEEP){ alert('Keep at least '+MIN_KEEP+' questions.'); return; }
+      selectedQuestions.splice(i,1); renderSelectionList();
+    });
+    right.appendChild(rem);
+    item.appendChild(t); item.appendChild(right);
+    selectList.appendChild(item);
+  });
+  selectedCount.textContent = selectedQuestions.length;
+  createInviteBtn.disabled = selectedQuestions.length < MIN_KEEP;
+}
+
+/* add custom */
+addCustomQ.addEventListener('click', ()=>{
+  const t = (customQInput.value||'').trim();
+  if(!t){ customQInput.focus(); return; }
+  selectedQuestions.push(t);
+  customQInput.value = '';
+  renderSelectionList();
+});
+
+/* reset */
+resetSelect.addEventListener('click', ()=>{
+  if(!selectedBucketKey) return;
+  const pool = selectedBucketKey === 'get-to-know' ? BUCKETS['get-to-know']
+             : selectedBucketKey === 'break-ice' ? BUCKETS['break-ice']
+             : selectedBucketKey === 'funny' ? BUCKETS['funny']
+             : BUCKETS['surprise'];
+  let arr = [];
+  while(arr.length < QUESTIONS_PER_VIBE) arr = arr.concat(shuffle(pool));
+  selectedQuestions = arr.slice(0, QUESTIONS_PER_VIBE);
+  renderSelectionList();
+});
+
+/* ==== CREATE INVITE (backend) ==== */
+createInviteBtn.addEventListener('click', async ()=>{
+  if(selectedQuestions.length < MIN_KEEP){ alert('Keep at least '+MIN_KEEP+' questions.'); return; }
+  askerName = askerName || (yourName.value||'').trim();
+
+  // pick buddy (same as your UI)
+  const typedFirst = firstToken(askerName).toLowerCase();
+  const pool = MEMBERS.filter(m => firstToken(m.name).toLowerCase() !== typedFirst);
+  if(pool.length === 0){ alert('No buddy available (check your name).'); return; }
+  const buddy = pool[Math.floor(Math.random()*pool.length)];
+
+  // create on server
+  const payload = { from: askerName, to: buddy.name, domain: buddy.domain, questions: selectedQuestions.slice() };
+  const resp = await fetch(`${API_BASE_URL}/api/pair/create`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(payload)
+  }).then(r=>r.json()).catch(()=>({ok:false}));
+
+  if(!resp || !resp.ok || !resp.token){ alert('Error generating link. Check backend.'); return; }
+
+  // build link with token
+  // To This (The new, correct line):
+const currentPath = window.location.pathname.substring(0, window.location.pathname.lastIndexOf('/'));
+inviteURL = `${window.location.origin}${currentPath}/connect.html?token=${resp.token}`;
+
+
+  // update UI (unchanged visuals)
+  buddyName.textContent = buddy.name;
+  buddyDomain.textContent = buddy.domain || '—';
+  buddyAvatar.textContent = initials(buddy.name);
+  inviteLinkEl.textContent = inviteURL;
+  inviteLinkEl.title = inviteURL;
+
+  previewQuestions.innerHTML = '';
+  payload.questions.forEach((q,i)=>{
+    const d = document.createElement('div'); d.className='q-box'; d.innerHTML = `<div class="q-text">${i+1}. ${q}</div>`;
+    previewQuestions.appendChild(d);
+  });
+  neonCard.style.display = 'block';
+  makeAnother.style.display = 'inline-block';
+
+  // local activity panel record only (does not affect DB)
+  pushHistory({ from: payload.from, to: payload.to, toDomain: payload.domain, questions: payload.questions.slice(), timestamp: nowIso(), inviteURL });
+  showPairMessage(payload.to);
+});
+
+/* copy/share */
+copyInvite.addEventListener('click', async ()=>{
+  if(!inviteURL) return;
+  try{
+    await navigator.clipboard.writeText(inviteURL);
+    let badge = copyInvite._badge;
+    if(!badge){
+      badge = document.createElement('span');
+      badge.className = 'copied-badge';
+      badge.textContent = 'Copied!';
+      copyInvite.parentNode.insertBefore(badge, copyInvite.nextSibling);
+      copyInvite._badge = badge;
+    }
+    badge.classList.add('visible');
+    const old = copyInvite.textContent;
+    copyInvite.textContent = 'Copied ✅';
+    setTimeout(()=>{ copyInvite.textContent = old; badge.classList.remove('visible'); }, 1800);
+  }catch(e){ alert('Copy failed — please select and copy the link manually.'); }
+});
+whatsappShare.addEventListener('click', ()=>{ if(!inviteURL) return; const text = encodeURIComponent(`You were paired on YRC Connect — please answer these quick questions:\n\n${inviteURL}`); window.open(`https://wa.me/?text=${text}`, '_blank'); });
+mailShare.addEventListener('click', ()=>{ if(!inviteURL) return; const subj = encodeURIComponent('YRC Connect — You were paired!'); const b = encodeURIComponent(`Hi,\n\nPlease open the link and answer the questions:\n\n${inviteURL}\n\nThanks!`); window.location.href = `mailto:?subject=${subj}&body=${b}`; });
+
+makeAnother.addEventListener('click', ()=>{ neonCard.style.display = 'none'; inviteLinkEl.textContent = '—'; inviteURL = ''; makeAnother.style.display = 'none'; });
+
+/* ==== TOKEN MODE: buddy or sender opening link ==== */
+(async function handleTokenMode(){
+  const params = new URLSearchParams(window.location.search);
+  const token = params.get('token');
+  if(!token) { window.addEventListener('load', ()=>{ renderActivities(); populateDomainFilter(); }); return; }
+
+  // Load pair from backend
+  const res = await fetch(`${API_BASE_URL}/api/pair/${token}`).then(r=>r.json()).catch(()=>({ok:false}));
+  if(!res || !res.ok || !res.data){ alert('Invalid or expired link.'); return; }
+  const pair = res.data;
+
+  // Hide builder UI
+  document.getElementById('selectorRow').style.display = 'none';
+  document.getElementById('nameControls').style.display = 'none';
+  document.getElementById('selectionArea').style.display = 'none';
+  document.getElementById('neonCard').style.display = 'none';
+
+  // If no answers yet -> show answer form
+  if(!pair.answers || pair.answers.length === 0){
+    answerCard.style.display = 'block';
+    answerAvatar.textContent = initials(pair.to || 'YRC');
+    answerFor.textContent = 'Answering for — ' + (pair.from || '—');
+    answerDomain.textContent = pair.to || '';
+    answersWrap.innerHTML = '';
+    (pair.questions || []).forEach((q,i)=>{
+      const div = document.createElement('div'); div.className='q-box';
+      div.innerHTML = `<div class="q-text">${i+1}. ${q}</div><input class="answer-input" data-i="${i}" placeholder="Type your answer...">`;
+      answersWrap.appendChild(div);
+    });
+    answerProgress.textContent = `0 / ${ (pair.questions||[]).length } answered`;
+    submitAnswersBtn.disabled = true;
+
+    answersWrap.querySelectorAll('.answer-input').forEach(inp=>{
+      inp.addEventListener('input', ()=>{
+        const filled = Array.from(answersWrap.querySelectorAll('.answer-input')).filter(i=>i.value.trim()).length;
+        answerProgress.textContent = `${filled} / ${answersWrap.querySelectorAll('.answer-input').length} answered`;
+        submitAnswersBtn.disabled = filled < 3;
+      });
+    });
+
+    submitAnswersBtn.onclick = async ()=>{
+      const inputs = Array.from(answersWrap.querySelectorAll('.answer-input'));
+      const answers = (pair.questions||[]).map((q,i)=>({ question:q, answer:(inputs[i]?.value||'').trim() }));
+      if(answers.filter(a=>a.answer).length < 3){ alert('Please answer at least 3 questions.'); return; }
+      const save = await fetch(`${API_BASE_URL}/api/pair/${token}/answer`, {
+        method:'POST',
+        headers:{ 'Content-Type':'application/json' },
+        body: JSON.stringify({ answers })
+      }).then(r=>r.json()).catch(()=>({ok:false}));
+      if(!save || !save.ok){ alert('Failed to save — check backend.'); return; }
+      submitAnswersBtn.textContent = 'Submitted 🎉'; submitAnswersBtn.disabled = true;
+      setTimeout(()=> location.reload(), 700);
+    };
+    return;
+  }
+
+  // If answers exist -> show results (SIMPLE Q/A)
+  answerCard.style.display = 'block';
+  submitAnswersBtn.style.display = 'none';
+  answerAvatar.textContent = initials(pair.to || 'YRC');
+  answerFor.textContent = `${pair.to || 'Someone'} answered for ${pair.from || 'Someone'}`;
+  answerDomain.textContent = pair.domain || '—';
+
+  answersWrap.innerHTML = pair.answers.map(a=>`
+    <div style="margin-bottom:14px">
+      <strong>Q: </strong>${escapeHtml(a.question)}<br>
+      <strong>A: </strong>${escapeHtml(a.answer || '')}
+    </div>
+  `).join('');
+})();
+
+/* confetti + pair message (unchanged) */
+function resizeCanvas(){ canvas.width = window.innerWidth; canvas.height = window.innerHeight; }
+window.addEventListener('resize', resizeCanvas); resizeCanvas();
+let animId = null;
+function launchConfetti(sec){
+  const pieces = Array.from({length:120}, () => ({
+    x: Math.random()*canvas.width, y: Math.random()*-canvas.height,
+    r: 4+Math.random()*6, c: ['#ff2d95','#39b7ff','#22e3a6','#ffd166'][Math.floor(Math.random()*4)],
+    vy: 2 + Math.random()*4, vx: (Math.random()-0.5)*3, rot: Math.random()*360, vr: (Math.random()-0.5)*10
+  }));
+  const end = Date.now() + (sec||5)*1000;
+  function loop(){
+    ctx.clearRect(0,0,canvas.width,canvas.height);
+    pieces.forEach(p=>{
+      p.x += p.vx; p.y += p.vy; p.vy += 0.06; p.rot += p.vr;
+      ctx.save(); ctx.translate(p.x,p.y); ctx.rotate(p.rot*Math.PI/180);
+      ctx.fillStyle = p.c; ctx.fillRect(-p.r/2,-p.r/2,p.r,p.r); ctx.restore();
+      if(p.y > canvas.height + 40){ p.y = -20 - Math.random()*200; p.x = Math.random()*canvas.width; p.vy = 2+Math.random()*4; }
+    });
+    if(Date.now() < end) animId = requestAnimationFrame(loop); else { ctx.clearRect(0,0,canvas.width,canvas.height); if(animId) cancelAnimationFrame(animId); animId = null; }
+  }
+  if(animId) cancelAnimationFrame(animId); loop();
+}
+function showPairMessage(name){
+  let el = document.getElementById('pairMsg');
+  if(!el){
+    el = document.createElement('div');
+    el.id = 'pairMsg';
+    el.className = 'pair-msg';
+    el.innerHTML = `<div class="spark">✨</div><div style="line-height:1.12">You're paired with <div style="font-size:15px;margin-top:2px;"><strong id="pairName"></strong></div></div>`;
+    const neon = document.getElementById('neonCard') || document.getElementById('mainPanel');
+    neon.parentNode.insertBefore(el, neon);
+  }
+  document.getElementById('pairName').textContent = name || '—';
+  requestAnimationFrame(()=> el.classList.add('visible'));
+  try{ launchConfetti(2); }catch(e){}
+  clearTimeout(el._hideT);
+  el._hideT = setTimeout(()=> el.classList.remove('visible'), 6000);
+}
+
+/* view results button placeholder (kept) */
+document.getElementById('viewSheetBtn').addEventListener('click', ()=>{
+  alert('Open your invite link to see results. (No Google Sheet now; everything is in MongoDB)');
+});
+
+/* on load: render activities if not in token mode */
+window.addEventListener('load', ()=>{ /* token mode handler already called */ });
+</script>
+</body>
+</html>
