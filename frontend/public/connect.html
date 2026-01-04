@@ -146,7 +146,7 @@ p.lead{margin:6px 0 0;color:var(--muted);font-size:13px}
       <div class="logo">YRC</div>
       <div>
         <div class="title">YRC Connect — Quick Talk</div>
-        <div style="font-size:12px;color:var(--muted)">Choose a vibe, pick questions, create an invite</div>
+        <div style="font-size:12px;color:var(--muted)">Choose a vibe, pick questions.</div>
       </div>
     </div>
     <div class="nav-actions">
@@ -161,7 +161,7 @@ p.lead{margin:6px 0 0;color:var(--muted);font-size:13px}
       <div class="logo-wrap"><img src="/logo.png" alt="YRC logo"></div>
       <div>
         <h1>YRC Connect — Quick Talk</h1>
-        <p class="lead">Choose a vibe, pick questions (keep ≥7), create an invite and let your buddy answer.</p>
+        <p class="lead">Choose a vibe😄.</p>
       </div>
     </div>
 
@@ -173,7 +173,7 @@ p.lead{margin:6px 0 0;color:var(--muted);font-size:13px}
     </div>
 
     <div class="controls" id="nameControls">
-      <input id="yourName" placeholder="Your name (first name OK)" />
+      <input id="yourName" placeholder="Your name" />
       <button id="prepareBtn" class="btn">Prepare Questions ➜</button>
     </div>
 
@@ -283,62 +283,129 @@ const LS_HISTORY_KEY = 'yrc_neon_connect_history_v1';
 
 /* === DATA YOU ALREADY HAD === */
 const MEMBERS = [
-  { name: "Sadhika", domain: "Event Management" },
-  { name: "Athira M A", domain: "Event Management" },
-  { name: "Hannah Ponselvi", domain: "Event Management" },
-  { name: "SanthanaLakshmi", domain: "Event Management" },
-  { name: "Sarvesh A", domain: "Event Management" },
-  { name: "Mohamed Nawfal", domain: "Event Management" },
-  { name: "Srinivasan S B", domain: "Event Management" },
-  { name: "Madhav Rao G S", domain: "Event Management" },
-  { name: "Raghavi S", domain: "Event Management" },
-  { name: "Madhumetha R", domain: "Event Management" },
-  { name: "Madhu Narayan", domain: "Event Management" },
-  { name: "Gokulram M", domain: "Photography & Videography" },
-  { name: "Nandita Lakshman", domain: "Photography & Videography" },
-  { name: "Lalith Santhosh", domain: "Photography & Videography" },
-  { name: "Predhep Raj V", domain: "Photography & Videography" },
-  { name: "Ajay Karthick S", domain: "Photography & Videography" },
-  { name: "Mithun Chakravarthy", domain: "Photography & Videography" },
-  { name: "Kaviya S", domain: "Design" },
-  { name: "Tejini V", domain: "Design" },
-  { name: "DC Bhargav Venkat", domain: "Design" },
-  { name: "Neha S", domain: "Design" },
-  { name: "Kishoreathava S", domain: "Design" },
-  { name: "Balamurugan S", domain: "Technical" },
-  { name: "Sujitha N", domain: "Public Relations" },
-  { name: "Karthikeyan M B", domain: "Public Relations" },
-  { name: "Mohammad Fahad S J", domain: "Public Relations" },
-  { name: "Sheril Anson K", domain: "Public Relations" },
-  { name: "Aysha R", domain: "Public Relations" },
-  { name: "Saravanan B", domain: "Public Relations" },
-  { name: "Shreenidhi S", domain: "Public Relations" },
-  { name: "Ashok D", domain: "Public Relations" },
-  { name: "Akshay Adityan", domain: "Video Editing" },
-  { name: "Adithtya K", domain: "Video Editing" },
-  { name: "Shakthi B M", domain: "Video Editing" }
+  // { name: "Sadhika", domain: "Event Management" },
+  // { name: "Athira M A", domain: "Event Management" },
+  // { name: "Hannah Ponselvi", domain: "Event Management" },
+  // { name: "SanthanaLakshmi", domain: "Event Management" },
+  // { name: "Sarvesh A", domain: "Event Management" },
+  // { name: "Mohamed Nawfal", domain: "Event Management" },
+  // { name: "Srinivasan S B", domain: "Event Management" },
+  // { name: "Madhav Rao G S", domain: "Event Management" },
+  // { name: "Raghavi S", domain: "Event Management" },
+  // { name: "Madhumetha R", domain: "Event Management" },
+  // { name: "Madhu Narayan", domain: "Event Management" },
+  // { name: "Gokulram M", domain: "Photography & Videography" },
+  // { name: "Nandita Lakshman", domain: "Photography & Videography" },
+  // { name: "Lalith Santhosh", domain: "Photography & Videography" },
+  // { name: "Predhep Raj V", domain: "Photography & Videography" },
+  // { name: "Ajay Karthick S", domain: "Photography & Videography" },
+  // { name: "Mithun Chakravarthy", domain: "Photography & Videography" },
+  // { name: "Kaviya S", domain: "Design" },
+  // { name: "Tejini V", domain: "Design" },
+  // { name: "DC Bhargav Venkat", domain: "Design" },
+  // { name: "Neha S", domain: "Design" },
+  // { name: "Kishoreathava S", domain: "Design" },
+  // { name: "Balamurugan S", domain: "Technical" },
+  // { name: "Sujitha N", domain: "Public Relations" },
+  // { name: "Karthikeyan M B", domain: "Public Relations" },
+  // { name: "Mohammad Fahad S J", domain: "Public Relations" },
+  // { name: "Sheril Anson K", domain: "Public Relations" },
+  // { name: "Aysha R", domain: "Public Relations" },
+  // { name: "Saravanan B", domain: "Public Relations" },
+  // { name: "Shreenidhi S", domain: "Public Relations" },
+  // { name: "Ashok D", domain: "Public Relations" },
+  // { name: "Akshay Adityan", domain: "Video Editing" },
+  // { name: "Adithtya K", domain: "Video Editing" },
+  // { name: "Shakthi B M", domain: "Video Editing" },
+  { name: "Srivathsan", Position: "President" },
+  { name: "Deepshi Mol T S", Position: "Vice-President" },
+  { name: "Harini P", Position: "Secretary" },
+  { name: "Nandha Kumar P", Position: "Human Relations" },
+  { name: "Neelavannan M", Position: "Treasurer" },
+  { name: "Kishan A S", Position: "Event Head" },
+  { name: "Sritharanika G k", Position: "Event Associate" },
+  { name: "Ernita Poobalarayan", Position: "Public Relations Lead" },
+  { name: "Maheshwaran", Position: "Public Relations Associate" },
+  { name: "Lakshmi Priya v", Position: "Design Head" },
+  { name: "DivyaDharshini K", Position: "Design Associate" },
+  { name: "Mohan Kumar T", Position: "Photography and Videography Head" },
+  { name: "Subiksha K B", Position: "Photography and Videography Associate" },
+  { name: "Kunal R", Position: "Video Editing Lead" },
+  { name: "Prasanna R", Position: "PVideo Editing Associate" },
+  { name: "Siva M", Position: "Technical Head" },
 ];
 
 const BUCKETS = {
-  "get-to-know":[
-    "What's your favourite chill spot on campus?","Which hobby makes you lose track of time?","Who in college gives the best advice?",
-    "What's one small thing that made you happy this week?","If you had a free hour right now, what would you do?","What's one skill you want to learn this year?",
-    "What's your comfort food after a long day?","What's one small thing you're proud of this semester?","Do you prefer early mornings or late nights?",
-    "Which subject unexpectedly excited you?","What's your go-to weekend plan?","What movie/show do you always recommend?","If you could travel this weekend, where would you go?",
-    "What's a habit you're trying to build?","Favourite snack during study sessions?"
-  ],
-  "break-ice":[
-    "Describe your mood with one emoji.","Tea or coffee?","What's the funniest thing that happened in class?",
-    "What's your go-to snack during events?","Which song always lifts your mood?","What's a quick study hack you swear by?",
-    "If you could teleport right now, where would you go?","What makes you smile instantly?","What's a weird habit you have?","Do you prefer group study or solo?",
-    "What's something you collect?","Which day of the week is your favourite?","What's the last photo you took?"
-  ],
-  "funny":[
-    "What's the weirdest nickname you've had?","If you had a superpower for a day, which one?","What's your most useless talent?",
-    "What's a silly thing you'd do if nobody was watching?","Which movie character reminds you of your friend group?","What's the weirdest food combo you'd try?",
-    "What's the funniest text message you've accidentally sent?","If your pet could talk, what's the first thing they'd say?","What's your most embarrassing fashion phase?",
-    "What made you laugh the hardest recently?","What's your go-to prank idea?","What's something weird you think is cool?"
-  ]
+  "get-to-know": [
+  "If your semester had a theme song, what would it be?",
+  "What’s one campus spot that feels like your secret hideout?",
+  "Which random topic could you give a 5-minute TED Talk on?",
+  "If your life were a movie, what would the title be this semester?",
+  "What’s a “weirdly specific” thing that instantly makes your day better?",
+  "What’s one piece of advice you’d give your first-year self?",
+  "If you could swap lives with anyone for a day, who would it be?",
+  "What’s a subject or topic you’d love to learn just for fun?",
+  "What’s your favorite moment of calm during a busy week?",
+  "Which three words describe your personality?",
+  "What’s your go-to song or playlist?",
+  "What’s one thing you love doing that people wouldn’t guess about you?",
+  "Which app could you not survive a day without?",
+  "What’s one small goal you’re working on outside academics?",
+  "What’s your comfort food after a long day?",
+  "What’s one thing you’re always proud of about yourself?",
+  "Do you prefer early mornings or late nights?",
+  "Spill your favourite random fun fact!",
+  "Which fictional character do you relate to a little too much?",
+  "What’s a simple joy that never fails to lift your mood?"
+]
+,
+  "break-ice": [
+  "If college had a “survival reality show,” what would your special skill be?",
+  "What’s the most unnecessarily dramatic thing you’ve done for a deadline?",
+  "If you were a WiFi network, what would your password say about you?",
+  "What song would definitely play when you walk into a room in slow motion?",
+  "If your brain had browser tabs, what’s definitely open right now?",
+  "What’s the most harmless “lie” you've told to get out of something?",
+  "Which app would describe your current semester mood?",
+  "What’s your most irrational opinion that you’ll still defend like a lawyer?",
+  "Which fictional villain would you probably get along with too well?",
+  "What’s your red flag?",
+  "You’re suddenly invisible for 30 minutes on campus — what’s your move?",
+  "What’s the weirdest compliment you’ve ever received?",
+  "What’s the most “college” thing you’ve done this month?",
+  "If our club had a yearbook, what quote would you want under your picture?",
+  "If Google showed your “most searched this week,” what would be embarrassingly on top?",
+  "What’s your go-to “I have my life together” outfit?",
+  "If you had to name your autobiography after something in your bag right now, what would it be called?",
+  "What’s one “tiny inconvenience” that can ruin your whole day?",
+  "If you could put a disclaimer before meeting you, what would it say?",
+  "What’s your favorite form of chaos: last-minute panic or overthinking everything?"
+]
+,
+  "funny": [
+  "If laziness were an Olympic sport, what would your signature move be?",
+  "What’s your most “I totally have my life together” lie?",
+  "What’s the weirdest thought you’ve had during a lecture?",
+  "If you could add one absurd rule to campus life, what would it be?",
+  "What’s your most dramatic “I’m done with college” moment so far?",
+  "If you could name a new holiday, what would people celebrate and how?",
+  "If you could turn any boring class into a reality show, which one would it be?",
+  "If your life had subtitles, what would appear every time you walk into a room?",
+  "What’s the most polite way you’ve ever said “I have no idea what I’m doing”?",
+  "If GPA stood for something more realistic, what would it be?",
+  "What’s your most “main character” moment that was immediately ruined by reality?",
+  "What’s one opinion you have that instantly starts friendly fights?",
+  "What’s the weirdest “comfort item” you own that no one’s allowed to judge you for?",
+  "If you were a folder on someone’s desktop, what would your name be?",
+  "What’s a hobby you swear you’ll pick up “someday” but haven’t since 2016?",
+  "What’s something that lives rent-free in your head — against your will?",
+  "What’s your most “I’m too old for this but also too young for this” moment?",
+  "Which everyday task makes you feel like you deserve an award?",
+  "What’s the most absurd thing you’ve convinced yourself counts as self-care?",
+  "What’s something you do that makes your friends question your sanity but also admire your dedication?",
+  "If you could CTRL+Z one moment from this week, what would it be?"
+]
+
 };
 BUCKETS["surprise"] = [...BUCKETS["get-to-know"], ...BUCKETS["break-ice"], ...BUCKETS["funny"]];
 
@@ -432,10 +499,13 @@ function renderActivities(){
       <div style="font-size:13px;color:var(--muted)">Domain: ${escapeHtml(r.toDomain||'—')}</div>
       <div class="activity-questions">${questionsHtml}</div>
       <div style="display:flex;justify-content:flex-end;gap:8px;margin-top:10px">
-        <button class="btn ghost copy-activity" data-url="${inviteURL}">
-          Copy Link
-        </button>
-      </div>
+  ${
+    r.inviteURL
+    ? `<a class="btn ghost" href="${r.inviteURL}" target="_blank" style="text-decoration:none">View Result</a>`
+    : `<span style="color:var(--muted); font-size:12px;">No link stored for this entry.</span>`
+  }
+</div>
+
     </div>`;
   }).join('');
 }
